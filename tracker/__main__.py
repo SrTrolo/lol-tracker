@@ -255,8 +255,9 @@ def check(cfg: dict, api: RiotAPI, dd: DataDragon, dry_run: bool) -> int:
         except InvalidKey:
             raise
         except NotFound:
-            log.error("The Riot ID of %s doesn't exist in %s. Check players.yaml.", who, region)
-            problems += 1
+            # Usually a renamed account: skip that player without failing the run, so the workflow
+            # doesn't turn itself off (or send failure emails) and the others keep being posted
+            log.warning("The Riot ID of %s doesn't exist in %s (renamed?). Check players.yaml.", who, region)
             continue
         except RiotError as e:
             log.error("Error looking up %s: %s", who, e)
